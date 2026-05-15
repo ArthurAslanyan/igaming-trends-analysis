@@ -1,0 +1,508 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.hd{padding:16px 20px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:12px}
+.logo{width:32px;height:32px;border-radius:8px;background:#1a1a2e;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hd-text h1{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.hd-text p{font-size:12px;color:var(--color-text-secondary)}
+.badge{font-size:10px;padding:2px 8px;border-radius:12px;background:var(--color-background-success);color:var(--color-text-success);font-weight:500}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);padding:0 20px;overflow-x:auto}
+.tab{font-size:12px;padding:10px 14px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s}
+.tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary);font-weight:500}
+.tab:hover{color:var(--color-text-primary)}
+.pane{display:none;padding:16px 20px;animation:fi .2s ease}
+.pane.active{display:block}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.metric{background:var(--color-background-secondary);border-radius:8px;padding:12px}
+.metric .lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric .val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.metric .chg{font-size:11px;margin-top:2px}
+.chg.up{color:var(--color-text-success)}
+.chg.dn{color:var(--color-text-danger)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:14px}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.ch-wrap{position:relative;width:100%}
+select{font-size:12px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.row-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.row-item:last-child{border-bottom:none}
+.row-item .name{font-size:12px;color:var(--color-text-primary);flex:1}
+.row-item .bar-wrap{width:90px;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.row-item .bar{height:100%;border-radius:3px;transition:width .4s ease}
+.row-item .pct{font-size:11px;color:var(--color-text-secondary);min-width:30px;text-align:right}
+.tag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:4px;margin:2px;font-weight:500}
+.tag.blue{background:var(--color-background-info);color:var(--color-text-info)}
+.tag.green{background:var(--color-background-success);color:var(--color-text-success)}
+.tag.amber{background:var(--color-background-warning);color:var(--color-text-warning)}
+.tag.red{background:var(--color-background-danger);color:var(--color-text-danger)}
+.tag.gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.state-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.state-card{border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px;cursor:pointer;transition:background .15s}
+.state-card:hover{background:var(--color-background-secondary)}
+.state-card.active{border-color:var(--color-border-info);background:var(--color-background-info)}
+.state-card .sname{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.state-card .srev{font-size:11px;color:var(--color-text-secondary)}
+.state-card .status{font-size:9px;font-weight:500;margin-top:3px}
+.detail-box{background:var(--color-background-secondary);border-radius:8px;padding:12px;margin-top:10px}
+.detail-box h4{font-size:12px;font-weight:500;margin-bottom:8px}
+.detail-row{display:flex;justify-content:space-between;padding:3px 0;font-size:11px;color:var(--color-text-secondary)}
+.detail-row span:last-child{color:var(--color-text-primary);font-weight:500}
+.provider-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pcard{border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:10px;cursor:pointer;transition:all .15s}
+.pcard:hover{background:var(--color-background-secondary)}
+.pcard.sel{border-color:var(--color-border-info);background:var(--color-background-info)}
+.pcard .pname{font-size:12px;font-weight:500}
+.pcard .ptype{font-size:10px;color:var(--color-text-secondary)}
+.pcard .prank{font-size:18px;font-weight:500;margin-top:4px}
+.mech-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.mech-row:last-child{border-bottom:none}
+.mech-name{font-size:12px;flex:1}
+.mech-bar{flex:2;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.mech-fill{height:100%;border-radius:4px}
+.mech-val{font-size:11px;color:var(--color-text-secondary);width:40px;text-align:right}
+.trend-arrow{font-size:10px;width:20px}
+.region-btn{font-size:11px;padding:4px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .15s}
+.region-btn.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.scroll-y{max-height:260px;overflow-y:auto}
+#map-container{width:100%;min-height:220px;display:flex;align-items:center;justify-content:center}
+.map-tooltip{position:absolute;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:8px 12px;font-size:11px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:10;max-width:200px}
+.map-wrap{position:relative}
+</style>
+
+<div class="hd">
+  <div class="logo">🎰</div>
+  <div class="hd-text">
+    <h1>iGaming Trends Intelligence Platform</h1>
+    <p>Online &amp; land-based · Global coverage · Updated Q1 2026</p>
+  </div>
+  <span class="badge">LIVE RESEARCH</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('global')">🌍 Global Overview</div>
+  <div class="tab" onclick="showTab('us')">🇺🇸 US Markets</div>
+  <div class="tab" onclick="showTab('providers')">🏭 Providers</div>
+  <div class="tab" onclick="showTab('themes')">🎨 Themes &amp; Mechanics</div>
+  <div class="tab" onclick="showTab('landbased')">🏛️ Land-Based vs Online</div>
+</div>
+
+<!-- GLOBAL TAB -->
+<div id="tab-global" class="pane active">
+  <div class="metrics">
+    <div class="metric"><div class="lbl">Global Market 2025</div><div class="val">$99B</div><div class="chg up">↑ 11.9% CAGR to 2030</div></div>
+    <div class="metric"><div class="lbl">Projected 2030</div><div class="val">$153B</div><div class="chg up">↑ towards $182B by 2033</div></div>
+    <div class="metric"><div class="lbl">Mobile Share</div><div class="val">71.7%</div><div class="chg up">↑ from 58% in 2024 (EU)</div></div>
+    <div class="metric"><div class="lbl">US iGaming Revenue 2025</div><div class="val">$26.8B</div><div class="chg up">↑ 15% from $23.4B</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Market share by region (2024)</div>
+      <div class="ch-wrap" style="height:200px"><canvas id="regionChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Regional spotlight</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap" id="region-btns">
+        <button class="region-btn active" onclick="setRegion('europe',this)">Europe</button>
+        <button class="region-btn" onclick="setRegion('asia',this)">Asia-Pacific</button>
+        <button class="region-btn" onclick="setRegion('latam',this)">LatAm</button>
+        <button class="region-btn" onclick="setRegion('us',this)">US &amp; Canada</button>
+        <button class="region-btn" onclick="setRegion('africa',this)">Africa</button>
+      </div>
+      <div id="region-detail"></div>
+    </div>
+  </div>
+  <div class="grid2b">
+    <div class="card">
+      <div class="card-title">Market growth trajectory</div>
+      <div class="ch-wrap" style="height:160px"><canvas id="growthChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Key 2026 trends</div>
+      <div style="margin-top:4px">
+        <div class="row-item"><span class="name">AI personalisation</span><span class="tag blue">Rising fast</span></div>
+        <div class="row-item"><span class="name">Live game shows</span><span class="tag green">Dominant</span></div>
+        <div class="row-item"><span class="name">Mobile-first design</span><span class="tag green">Mature</span></div>
+        <div class="row-item"><span class="name">Crypto integration</span><span class="tag amber">Emerging</span></div>
+        <div class="row-item"><span class="name">Sports-casino convergence</span><span class="tag blue">Rising</span></div>
+        <div class="row-item"><span class="name">Micro-betting</span><span class="tag blue">Rising</span></div>
+        <div class="row-item"><span class="name">VR / Metaverse gaming</span><span class="tag amber">Early stage</span></div>
+        <div class="row-item"><span class="name">Sweepstakes / social casino</span><span class="tag amber">Contested</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- US TAB -->
+<div id="tab-us" class="pane">
+  <div class="metrics">
+    <div class="metric"><div class="lbl">Legal iGaming states</div><div class="val">7</div><div class="chg up">+ more incoming 2026</div></div>
+    <div class="metric"><div class="lbl">Sports betting states</div><div class="val">35+</div><div class="chg up">↑ mature phase</div></div>
+    <div class="metric"><div class="lbl">Top state revenue (NJ)</div><div class="val">$2.39B</div><div class="chg up">↑ annual iGaming</div></div>
+    <div class="metric"><div class="lbl">iGaming Jan 2026 YoY</div><div class="val">+21.3%</div><div class="chg up">↑ growth rate</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">US state iGaming status — click a state</div>
+      <div class="state-list" id="state-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">State deep-dive</div>
+      <div id="state-detail"><p style="font-size:12px;color:var(--color-text-secondary);margin-top:8px">Select a state to see providers, top games, themes and mechanics.</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">US operator dominance</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+      <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:8px"><div style="font-size:18px;font-weight:500">DraftKings</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">~25% market share</div><div style="margin-top:4px"><span class="tag blue">Sports</span><span class="tag green">Casino</span></div></div>
+      <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:8px"><div style="font-size:18px;font-weight:500">FanDuel</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">~28% market share</div><div style="margin-top:4px"><span class="tag blue">Sports</span><span class="tag green">Casino</span></div></div>
+      <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:8px"><div style="font-size:18px;font-weight:500">BetMGM</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">~18% market share</div><div style="margin-top:4px"><span class="tag green">Casino</span><span class="tag amber">Live</span></div></div>
+      <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:8px"><div style="font-size:18px;font-weight:500">Caesars</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">~12% market share</div><div style="margin-top:4px"><span class="tag green">Casino</span><span class="tag blue">Sports</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROVIDERS TAB -->
+<div id="tab-providers" class="pane">
+  <div class="card-title" style="margin-bottom:10px">Select a provider to deep-dive</div>
+  <div class="provider-grid" id="provider-grid"></div>
+  <div class="grid2b">
+    <div class="card">
+      <div class="card-title">Provider global reach score</div>
+      <div class="ch-wrap" style="height:220px"><canvas id="providerChart"></canvas></div>
+    </div>
+    <div class="card" id="provider-detail">
+      <div class="card-title">Provider details</div>
+      <p style="font-size:12px;color:var(--color-text-secondary)">Click a provider above to explore their portfolio, key markets and signature mechanics.</p>
+    </div>
+  </div>
+</div>
+
+<!-- THEMES & MECHANICS TAB -->
+<div id="tab-themes" class="pane">
+  <div class="grid2b">
+    <div class="card">
+      <div class="card-title">Top game themes — global popularity 2025–26</div>
+      <div id="themes-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Theme demand by region</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap" id="theme-region-btns">
+        <button class="region-btn active" onclick="setThemeRegion('global',this)">Global</button>
+        <button class="region-btn" onclick="setThemeRegion('europe',this)">Europe</button>
+        <button class="region-btn" onclick="setThemeRegion('us',this)">US</button>
+        <button class="region-btn" onclick="setThemeRegion('asia',this)">Asia</button>
+        <button class="region-btn" onclick="setThemeRegion('latam',this)">LatAm</button>
+      </div>
+      <div id="theme-region-detail"></div>
+    </div>
+  </div>
+  <div class="grid2b" style="margin-top:12px">
+    <div class="card">
+      <div class="card-title">Game mechanics — trend strength 2026</div>
+      <div id="mechanics-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Mechanics adoption chart</div>
+      <div class="ch-wrap" style="height:220px"><canvas id="mechChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- LAND-BASED TAB -->
+<div id="tab-landbased" class="pane">
+  <div class="metrics">
+    <div class="metric"><div class="lbl">Land-based casino market 2024</div><div class="val">$43B</div><div class="chg up">↑ CAGR 7.1% to 2030</div></div>
+    <div class="metric"><div class="lbl">Online casino market 2025</div><div class="val">$99B</div><div class="chg up">↑ CAGR 11.9% to 2030</div></div>
+    <div class="metric"><div class="lbl">Content innovation (online)</div><div class="val">23%</div><div class="chg up">vs 22% land-based</div></div>
+    <div class="metric"><div class="lbl">Players who went digital</div><div class="val">High</div><div class="chg up">Post-COVID, didn't return</div></div>
+  </div>
+  <div class="grid2b">
+    <div class="card">
+      <div class="card-title">Online vs land-based growth comparison</div>
+      <div class="ch-wrap" style="height:200px"><canvas id="lbChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Omnichannel convergence trends</div>
+      <div style="margin-top:4px">
+        <div class="row-item"><span class="name">Live dealer studios in casinos</span><span class="tag green">Growing</span></div>
+        <div class="row-item"><span class="name">Cross-channel loyalty programs</span><span class="tag blue">Emerging</span></div>
+        <div class="row-item"><span class="name">In-casino digital kiosks</span><span class="tag amber">Patchy</span></div>
+        <div class="row-item"><span class="name">Land-based brands going online</span><span class="tag green">Strong</span></div>
+        <div class="row-item"><span class="name">Broadcast-style casino content</span><span class="tag blue">Rising</span></div>
+        <div class="row-item"><span class="name">Mobile within land-based floors</span><span class="tag amber">Emerging</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">Popular game types — online vs land-based</div>
+    <div class="ch-wrap" style="height:180px"><canvas id="gameTypeChart"></canvas></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const tc = isDark ? '#c2c0b6' : '#3d3d3a';
+const tsc = isDark ? '#8a8880' : '#73726c';
+const gridC = isDark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)';
+Chart.defaults.color = tsc;
+Chart.defaults.font.family = 'var(--font-sans)';
+Chart.defaults.font.size = 11;
+
+function showTab(id){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── REGION DATA ──
+const regionData = {
+  europe:{share:'28%',growth:'Stable +5-8%/yr',status:'Mature',topGames:'Slots, Live dealer, Sports betting',topProviders:'Pragmatic Play, Evolution, Play\'n GO, NetEnt',regulation:'Fragmented: UKGC, MGA, Spelinspektionen, Finland opening 2026',themes:'Mythology, classic fruit, adventure',mechanics:'Megaways, cascading reels, bonus buy',mobile:'58-60% of GGR',notes:'UK, Sweden, Germany, Netherlands all fully regulated. Finland monopoly ending.'},
+  asia:{share:'25%',growth:'Fastest growing',status:'Emerging/Complex',topGames:'Baccarat, Dragon Tiger, Mahjong slots, Live casino',topProviders:'PG Soft, Evolution, Pragmatic Play, local studios',regulation:'Highly restricted in most countries; Philippines, SEA most open',themes:'Fortune, luck, dragon, cultural mythology',mechanics:'Multipliers, buy feature, jackpots',mobile:'90%+ mobile-first',notes:'Cultural preference for social real-money games. Live casino dominates. India uncertain.'},
+  latam:{share:'18%',growth:'Rapid +15-20%/yr',status:'Emerging regulated',topGames:'Football betting, Slots, Live roulette/blackjack, Baccarat',topProviders:'Pragmatic Play, Yggdrasil, Hacksaw Gaming',regulation:'Brazil regulated Jan 2025; Colombia stable; Argentina provincial',themes:'Football, colorful candy, tropical/local culture',mechanics:'Cluster pays, cascading, jackpots',mobile:'80%+ mobile',notes:'Football is central identity. Pragmatic Play leads content deals 50%+. Crypto growing.'},
+  us:{share:'12%',growth:'Record-breaking +21% YoY',status:'Rapidly expanding',topGames:'Slots, Blackjack, Roulette, Live dealer, Sports betting',topProviders:'IGT, Everi, Aristocrat (land-based); Pragmatic, Evolution (online)',regulation:'7 states: NJ, MI, PA, WV, CT, DE, NV. Sports: 35+ states.',themes:'Western, fruit classics, adventure, mythology',mechanics:'Progressive jackpots, Hold & Win, free spins',mobile:'60%+ via mobile apps',notes:'NJ leads $2.39B. Michigan fastest growing. NY, TX, CA major pending markets.'},
+  africa:{share:'12%',growth:'High potential',status:'Early emerging',topGames:'Sports betting, Lottery, Casual slots',topProviders:'Pragmatic Play, local operators',regulation:'South Africa, Nigeria, Kenya most developed',themes:'Local culture, sports, simple casual',mechanics:'Simple slots, jackpots, lottery',mobile:'Mobile money essential (M-Pesa etc)',notes:'Young demographic, smartphone-first. Low-data lightweight games essential. '}
+};
+
+function setRegion(id,btn){
+  document.querySelectorAll('#region-btns .region-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=regionData[id];
+  document.getElementById('region-detail').innerHTML=`
+    <div class="detail-row"><span>Market share</span><span>${d.share}</span></div>
+    <div class="detail-row"><span>Growth</span><span>${d.growth}</span></div>
+    <div class="detail-row"><span>Status</span><span>${d.status}</span></div>
+    <div class="detail-row"><span>Top game types</span><span style="text-align:right;max-width:160px">${d.topGames}</span></div>
+    <div class="detail-row"><span>Leading providers</span><span style="text-align:right;max-width:160px">${d.topProviders}</span></div>
+    <div class="detail-row"><span>Mobile</span><span>${d.mobile}</span></div>
+    <div style="margin-top:8px;padding:8px;background:var(--color-background-secondary);border-radius:6px;font-size:11px;color:var(--color-text-secondary)">${d.notes}</div>
+  `;
+}
+setRegion('europe',document.querySelector('#region-btns .region-btn'));
+
+// ── REGION CHART ──
+new Chart(document.getElementById('regionChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Europe 28%','Asia-Pacific 25%','LatAm 18%','US & Canada 12%','Africa 12%','Other 5%'],
+    datasets:[{data:[28,25,18,12,12,5],backgroundColor:['#3266ad','#1a9e75','#d85a30','#7f77dd','#d4537e','#888780'],borderWidth:2,borderColor:isDark?'#1a1a1a':'#fff'}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label}}}}}
+});
+
+// ── GROWTH CHART ──
+new Chart(document.getElementById('growthChart'),{
+  type:'line',
+  data:{
+    labels:['2022','2023','2024','2025','2026E','2027E','2028E'],
+    datasets:[
+      {label:'Global ($B)',data:[63,74,91,99,114,130,148],borderColor:'#3266ad',backgroundColor:'rgba(50,102,173,.1)',tension:.4,fill:true,borderWidth:2},
+      {label:'US ($B)',data:[10,14,20,27,33,40,48],borderColor:'#1a9e75',backgroundColor:'rgba(26,158,117,.1)',tension:.4,fill:true,borderWidth:2}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:gridC},ticks:{callback:v=>'$'+v+'B'}},x:{grid:{color:gridC}}}}
+});
+
+// ── US STATES ──
+const states=[
+  {name:'New Jersey',rev:'$2.39B',status:'Live',yoy:'+18%',providers:'Pragmatic Play, Evolution, IGT, Playtech',games:'Gates of Olympus, Crazy Time, Starburst',themes:'Mythology, candy, classic',mechanics:'Megaways, live game shows, progressives',notes:'Longest running, model market'},
+  {name:'Michigan',rev:'$2.4B',status:'Live',yoy:'+22%',providers:'Pragmatic Play, Evolution, Light & Wonder',games:'Sweet Bonanza, Big Bass Bonanza, Lightning Roulette',themes:'Fishing, mythology, adventure',mechanics:'Cascading reels, multipliers, live roulette',notes:'Fastest growing regulated state'},
+  {name:'Pennsylvania',rev:'$2.18B',status:'Live',yoy:'+19%',providers:'Pragmatic Play, Everi, IGT, Evolution',games:'Dog House Megaways, Crazy Time, Book of Dead',themes:'Mythology, adventure, animals',mechanics:'Megaways, bonus buy, live dealer',notes:'Strong sports+casino crossover'},
+  {name:'West Virginia',rev:'$95M',status:'Live',yoy:'+15%',providers:'IGT, Pragmatic Play, Evolution',games:'Gates of Olympus, Starburst',themes:'Classic, mythology',mechanics:'Free spins, progressives',notes:'Smaller market, steady gains'},
+  {name:'Connecticut',rev:'$180M',status:'Live',yoy:'+17%',providers:'Pragmatic Play, Evolution, NetEnt',games:'Sweet Bonanza, Gonzo\'s Quest',themes:'Mythology, adventure',mechanics:'Cascading, multipliers',notes:'Tribal-led market structure'},
+  {name:'Delaware',rev:'$22M',status:'Live',yoy:'+8%',providers:'IGT, Scientific Games',games:'Classic table games, lottery-linked slots',themes:'Classic casino',mechanics:'Traditional reels, progressives',notes:'Smallest legal market'},
+  {name:'Nevada',rev:'$48M online',status:'Live (poker only)',yoy:'+5%',providers:'IGT, Bally',games:'Online poker, classics',themes:'Vegas classic',mechanics:'Traditional',notes:'Online poker only, not full casino'},
+  {name:'New York',rev:'Pending',status:'Pending',yoy:'N/A',providers:'TBD — major market entry expected',games:'TBD',themes:'TBD',mechanics:'TBD',notes:'$4B+ projected. Game-changer if passed.'},
+  {name:'California',rev:'Pending',status:'Pending',yoy:'N/A',providers:'TBD',games:'TBD',themes:'TBD',mechanics:'TBD',notes:'Tribal opposition. Largest US state by population.'},
+  {name:'Indiana',rev:'Pending',status:'Pending (HB1432)',yoy:'N/A',providers:'TBD',games:'TBD',themes:'TBD',mechanics:'TBD',notes:'iLottery + pull tabs first. Casino to follow.'},
+];
+
+function buildStateList(){
+  const el=document.getElementById('state-list');
+  states.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='state-card';
+    d.innerHTML=`<div class="sname">${s.name}</div><div class="srev">${s.rev} ${s.yoy!=='N/A'?'<span style="color:var(--color-text-success);font-size:10px">'+s.yoy+'</span>':''}</div><div class="status ${s.status==='Live'?'':'color:var(--color-text-warning)'}" style="color:${s.status==='Live'?'var(--color-text-success)':'var(--color-text-warning)'}">${s.status}</div>`;
+    d.onclick=()=>{
+      document.querySelectorAll('.state-card').forEach(c=>c.classList.remove('active'));
+      d.classList.add('active');
+      showStateDetail(s);
+    };
+    el.appendChild(d);
+  });
+}
+function showStateDetail(s){
+  document.getElementById('state-detail').innerHTML=`
+    <div style="font-size:13px;font-weight:500;margin-bottom:8px">${s.name}</div>
+    <div class="detail-row"><span>Annual revenue</span><span>${s.rev}</span></div>
+    <div class="detail-row"><span>YoY growth</span><span style="color:var(--color-text-success)">${s.yoy}</span></div>
+    <div class="detail-row"><span>Status</span><span>${s.status}</span></div>
+    <div style="margin:8px 0 4px;font-size:11px;color:var(--color-text-secondary);font-weight:500">LEADING PROVIDERS</div>
+    <div style="font-size:11px;padding:6px;background:var(--color-background-secondary);border-radius:6px">${s.providers}</div>
+    <div style="margin:8px 0 4px;font-size:11px;color:var(--color-text-secondary);font-weight:500">TOP GAMES</div>
+    <div style="font-size:11px;padding:6px;background:var(--color-background-secondary);border-radius:6px">${s.games}</div>
+    <div style="margin:8px 0 4px;font-size:11px;color:var(--color-text-secondary);font-weight:500">HOT THEMES</div>
+    <div style="font-size:11px">${s.themes}</div>
+    <div style="margin:8px 0 4px;font-size:11px;color:var(--color-text-secondary);font-weight:500">KEY MECHANICS</div>
+    <div style="font-size:11px">${s.mechanics}</div>
+    <div style="margin-top:8px;padding:8px;background:var(--color-background-secondary);border-radius:6px;font-size:11px;color:var(--color-text-secondary)">${s.notes}</div>
+  `;
+}
+buildStateList();
+
+// ── PROVIDERS ──
+const providers=[
+  {name:'Pragmatic Play',type:'Slots + Live + Bingo',rank:'#1',score:96,markets:['Global','US','EU','LatAm','Asia'],games:['Gates of Olympus','Sweet Bonanza','The Dog House','Big Bass Bonanza','Sugar Rush'],mechanics:['Megaways','Multiplier free spins','Bonus buy','Drops & Wins','Cascading reels'],volatility:'Low to High',rtp:'94–97%',note:'Dominant slots provider globally. 500+ games. 9 of 10 top Q1 2025 slots.'},
+  {name:'Evolution',type:'Live Casino + Game Shows',rank:'#1 Live',score:98,markets:['Global'],games:['Crazy Time','Lightning Roulette','XXXtreme Lightning Roulette','Monopoly Live','Deal or No Deal'],mechanics:['Live game shows','Lightning multipliers','Immersive live dealer','Money Wheel','RNG bonus rounds'],volatility:'Med–High',rtp:'95–97%',note:'Dominates live casino. Owns NetEnt, Red Tiger, Big Time Gaming, Nolimit City.'},
+  {name:'Play\'n GO',type:'Slots',rank:'#2 Slots',score:88,markets:['EU','US','Canada'],games:['Book of Dead','Reactoonz','Fire Joker','Rise of Olympus','Moon Princess'],mechanics:['Expanding wilds','Cluster pays','Cascading','Megaways licensed','Legacy book mechanics'],volatility:'Med–High',rtp:'96%+',note:'400+ titles. Known for franchise building. Classic Book mechanic industry-defining.'},
+  {name:'NetEnt',type:'Slots (Evo-owned)',rank:'#3 Slots',score:84,markets:['EU','US','Canada'],games:['Starburst XXXtreme','Gonzo\'s Quest Megaways','Dead or Alive: Redemption','Divine Fortune'],mechanics:['Expanding wilds','Avalanche/cascading','Classic paylines','Branded licensed IPs'],volatility:'Low–Med',rtp:'96%+',note:'Pioneer. Starburst onboards new players. Acquired by Evolution 2020.'},
+  {name:'Nolimit City',type:'High-volatility slots',rank:'Top 10',score:79,markets:['EU','Crypto'],games:['Mental','Tombstone RIP','El Paso Gunfight','Deadwood','Fire in the Hole'],mechanics:['xWays','xNudge','xBomb','Extreme volatility','Streamer-friendly'],volatility:'Extreme',rtp:'96%',note:'Evo-owned. Cult following. xWays mechanic proprietary. 50,000x+ max wins.'},
+  {name:'Hacksaw Gaming',type:'Slots + Scratch',rank:'Top 10',score:76,markets:['EU','LatAm'],games:['Chaos Crew','Stick\'em','Wanted Dead or a Wild','Maze Desire'],mechanics:['Cluster pays','High volatility','Bonus buy','Scratch-card hybrids'],volatility:'High',rtp:'96%',note:'Fast-growing. Popular with streamers and bonus hunters.'},
+  {name:'Big Time Gaming',type:'Megaways originator',rank:'Top 8',score:81,markets:['EU','Global'],games:['Bonanza','Extra Chilli','Fishing Frenzy','Megaways Jack'],mechanics:['Megaways™ (patented)','Cascading reels','Reactive reels','Cross-licensed to 100+ studios'],volatility:'High',rtp:'96%',note:'Inventor of Megaways. Evo-owned. Cross-licensing model industry-wide.'},
+  {name:'PG Soft',type:'Mobile-first slots',rank:'Top 5 Asia',score:82,markets:['Asia','LatAm','Global crypto'],games:['Mahjong Ways','Fortune Tiger','Fortune Rabbit','Treasures of Aztec'],mechanics:['Mobile-portrait optimised','Cultural themes','Cascading reels','Jackpots'],volatility:'Med–High',rtp:'96%',note:'Mobile-first approach. Mahjong Ways massive in Asia. Rapidly expanding globally.'},
+  {name:'IGT / Light & Wonder',type:'Land-based + Online',rank:'#1 Land-based',score:85,markets:['US Land-based','Global'],games:['Wheel of Fortune','Cleopatra','Buffalo','Da Vinci Diamonds'],mechanics:['Progressive jackpots','Multi-denom','VLT','Hold & Win'],volatility:'Med',rtp:'92–96%',note:'Dominates US land-based floors. L&W Q1 2025 revenue $774M (+2%). Bridge to digital.'},
+];
+
+function buildProviders(){
+  const grid=document.getElementById('provider-grid');
+  providers.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='pcard';
+    d.innerHTML=`<div class="pname">${p.name}</div><div class="ptype">${p.type}</div><div class="prank" style="color:var(--color-text-info)">${p.rank}</div>`;
+    d.onclick=()=>{
+      document.querySelectorAll('.pcard').forEach(c=>c.classList.remove('sel'));
+      d.classList.add('sel');
+      showProviderDetail(p);
+    };
+    grid.appendChild(d);
+  });
+}
+function showProviderDetail(p){
+  document.getElementById('provider-detail').innerHTML=`
+    <div class="card-title">${p.name}</div>
+    <div class="detail-row"><span>Category</span><span>${p.type}</span></div>
+    <div class="detail-row"><span>Volatility range</span><span>${p.volatility}</span></div>
+    <div class="detail-row"><span>RTP range</span><span>${p.rtp}</span></div>
+    <div style="margin:8px 0 4px;font-size:11px;color:var(--color-text-secondary);font-weight:500">KEY MARKETS</div>
+    <div>${p.markets.map(m=>`<span class="tag blue">${m}</span>`).join('')}</div>
+    <div style="margin:8px 0 4px;font-size:11px;color:var(--color-text-secondary);font-weight:500">FLAGSHIP GAMES</div>
+    <div style="font-size:11px;padding:6px;background:var(--color-background-secondary);border-radius:6px">${p.games.slice(0,3).join(' · ')}</div>
+    <div style="margin:8px 0 4px;font-size:11px;color:var(--color-text-secondary);font-weight:500">SIGNATURE MECHANICS</div>
+    <div>${p.mechanics.slice(0,3).map(m=>`<span class="tag amber">${m}</span>`).join('')}</div>
+    <div style="margin-top:8px;padding:8px;background:var(--color-background-secondary);border-radius:6px;font-size:11px;color:var(--color-text-secondary)">${p.note}</div>
+  `;
+}
+buildProviders();
+
+new Chart(document.getElementById('providerChart'),{
+  type:'bar',
+  data:{
+    labels:['Pragmatic','Evolution','IGT/L&W','PG Soft','BTG','Play\'n GO','NetEnt','Hacksaw','Nolimit'],
+    datasets:[{label:'Global reach score',data:[96,98,85,82,81,88,84,76,79],backgroundColor:['#3266ad','#1a9e75','#7f77dd','#d85a30','#d4537e','#3266ad','#1a9e75','#7f77dd','#d85a30'],borderRadius:4}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:60,max:100,grid:{color:gridC}},x:{grid:{color:'transparent'},ticks:{maxRotation:35}}}}
+});
+
+// ── THEMES ──
+const themes=[
+  {name:'Greek/Roman mythology',pct:89,trend:'up',regions:'Global',color:'#3266ad'},
+  {name:'Candy / sweets',pct:78,trend:'up',regions:'Global, EU, US',color:'#d4537e'},
+  {name:'Adventure & exploration',pct:72,trend:'stable',regions:'EU, US, LatAm',color:'#1a9e75'},
+  {name:'Ancient Egypt / Book',pct:68,trend:'stable',regions:'EU, US',color:'#ba7517'},
+  {name:'Nature & fishing',pct:65,trend:'up',regions:'Global (Big Bass boom)',color:'#1a9e75'},
+  {name:'Fortune & luck (Asian)',pct:64,trend:'up',regions:'Asia, LatAm crypto',color:'#d85a30'},
+  {name:'Wild West',pct:57,trend:'stable',regions:'EU, US',color:'#633806'},
+  {name:'Classic fruit / Vegas',pct:55,trend:'down',regions:'EU (retro appeal)',color:'#888780'},
+  {name:'Norse mythology',pct:52,trend:'stable',regions:'Northern EU, US',color:'#534ab7'},
+  {name:'Sports themes',pct:48,trend:'up',regions:'LatAm, Africa, EU',color:'#185fa5'},
+  {name:'Horror / Halloween',pct:43,trend:'up',regions:'EU, US (seasonal)',color:'#a32d2d'},
+  {name:'Sci-fi / Futurism',pct:38,trend:'up',regions:'Global emerging',color:'#534ab7'},
+];
+
+const themeRegions={
+  global:['Greek/Roman mythology','Candy / sweets','Adventure & exploration','Ancient Egypt / Book','Nature & fishing'],
+  europe:['Ancient Egypt / Book','Classic fruit / Vegas','Norse mythology','Adventure & exploration','Horror / Halloween'],
+  us:['Classic fruit / Vegas','Wild West','Adventure & exploration','Greek/Roman mythology','Nature & fishing'],
+  asia:['Fortune & luck (Asian)','Sports themes','Sci-fi / Futurism','Greek/Roman mythology','Classic fruit / Vegas'],
+  latam:['Sports themes','Candy / sweets','Fortune & luck (Asian)','Adventure & exploration','Greek/Roman mythology']
+};
+
+function buildThemesList(){
+  const el=document.getElementById('themes-list');
+  themes.forEach(t=>{
+    el.innerHTML+=`<div class="mech-row"><span class="mech-name">${t.name}</span><div class="mech-bar"><div class="mech-fill" style="width:${t.pct}%;background:${t.color}"></div></div><span class="mech-val">${t.pct}%</span><span class="trend-arrow">${t.trend==='up'?'↑':t.trend==='down'?'↓':'→'}</span></div>`;
+  });
+}
+
+function setThemeRegion(id,btn){
+  document.querySelectorAll('#theme-region-btns .region-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const list=themeRegions[id];
+  document.getElementById('theme-region-detail').innerHTML=`<div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:8px">Top 5 themes by player demand</div>`+list.map((t,i)=>`<div class="mech-row"><span style="font-size:12px;color:var(--color-text-secondary);width:16px">${i+1}</span><span class="mech-name" style="font-size:12px">${t}</span></div>`).join('');
+}
+buildThemesList();
+setThemeRegion('global',document.querySelector('#theme-region-btns .region-btn'));
+
+// ── MECHANICS ──
+const mechanics=[
+  {name:'Megaways™',pct:92,trend:'stable',color:'#3266ad',note:'BTG invention, cross-licensed to 100+ studios'},
+  {name:'Cascading / Avalanche reels',pct:88,trend:'stable',color:'#1a9e75',note:'Standard in most modern slots'},
+  {name:'Multiplier free spins',pct:85,trend:'up',color:'#d85a30',note:'Pragmatic standard. Core engagement loop'},
+  {name:'Bonus Buy (ante bet)',pct:79,trend:'up',color:'#7f77dd',note:'Regulated in some EU markets'},
+  {name:'Hold & Win / Collect',pct:74,trend:'up',color:'#d4537e',note:'Land-based crossover mechanic'},
+  {name:'Cluster pays',pct:68,trend:'stable',color:'#ba7517',note:'Candy Crush-style, casual-friendly'},
+  {name:'Progressive jackpots',pct:65,trend:'stable',color:'#185fa5',note:'Big PR value, low frequency'},
+  {name:'xWays / xBomb (Nolimit)',pct:55,trend:'up',color:'#a32d2d',note:'Extreme volatility niche'},
+  {name:'Game show formats (live)',pct:82,trend:'up',color:'#1a9e75',note:'Evolution dominant. Crazy Time etc'},
+  {name:'Crash games',pct:44,trend:'up',color:'#d85a30',note:'Growing fast in LatAm & crypto'},
+];
+
+function buildMechanics(){
+  const el=document.getElementById('mechanics-list');
+  mechanics.forEach(m=>{
+    el.innerHTML+=`<div class="mech-row"><span class="mech-name">${m.name}</span><div class="mech-bar"><div class="mech-fill" style="width:${m.pct}%;background:${m.color}"></div></div><span class="mech-val">${m.pct}%</span><span class="trend-arrow">${m.trend==='up'?'↑':m.trend==='down'?'↓':'→'}</span></div>`;
+  });
+}
+buildMechanics();
+
+new Chart(document.getElementById('mechChart'),{
+  type:'radar',
+  data:{
+    labels:['Megaways','Cascading','Multiplier FS','Bonus Buy','Hold & Win','Cluster pays','Game shows','Crash games'],
+    datasets:[
+      {label:'2024',data:[88,82,78,70,65,62,72,35],borderColor:'rgba(50,102,173,.5)',backgroundColor:'rgba(50,102,173,.1)',borderWidth:1.5},
+      {label:'2026',data:[92,88,85,79,74,68,82,44],borderColor:'#1a9e75',backgroundColor:'rgba(26,158,117,.1)',borderWidth:2}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{grid:{color:gridC},pointLabels:{color:tsc,font:{size:9}},ticks:{display:false}}}}
+});
+
+// ── LAND-BASED CHART ──
+new Chart(document.getElementById('lbChart'),{
+  type:'bar',
+  data:{
+    labels:['2022','2023','2024','2025','2026E','2027E'],
+    datasets:[
+      {label:'Online ($B)',data:[52,63,80,99,114,130],backgroundColor:'#3266ad',borderRadius:4},
+      {label:'Land-based ($B)',data:[38,40,43,46,49,52],backgroundColor:'rgba(50,102,173,.3)',borderRadius:4}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:false,grid:{color:'transparent'}},y:{grid:{color:gridC},ticks:{callback:v=>'$'+v+'B'}}}}
+});
+
+new Chart(document.getElementById('gameTypeChart'),{
+  type:'bar',
+  data:{
+    labels:['Slots','Live dealer','Table games','Sports betting','Poker','Crash / Instant'],
+    datasets:[
+      {label:'Online',data:[70,15,8,45,5,7],backgroundColor:'#3266ad',borderRadius:4},
+      {label:'Land-based',data:[65,2,25,10,3,0],backgroundColor:'#d85a30',borderRadius:4}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'transparent'}},y:{grid:{color:gridC},ticks:{callback:v=>v+'%'}}}}
+});
+</script>
